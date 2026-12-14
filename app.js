@@ -1162,7 +1162,9 @@
 
   Promise.all([
     fetch("data/national.json").then(r => { if (!r.ok) throw new Error("national.json " + r.status); return r.json(); }),
-    fetch("data/static/nations.geojson").then(r => { if (!r.ok) throw new Error("nations.geojson " + r.status); return r.json(); }),
+    // the nation outlines only colour the map: if they fail, the list still works
+    fetch("data/static/nations.geojson").then(r => { if (!r.ok) throw new Error("nations.geojson " + r.status); return r.json(); })
+      .catch(err => { console.warn("Nation outlines not loaded:", err); return { type: "FeatureCollection", features: [] }; }),
     fetch(FLAGS_PATH).then(r => (r.ok ? r.text() : "")).catch(() => ""),
   ]).then(([natData, geo, flagsText]) => {
     national = (natData.consultations || []).map(c => Object.assign({ nations: ["UK"] }, c));
